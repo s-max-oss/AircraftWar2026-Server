@@ -1,0 +1,16 @@
+# 构建产物
+.gradle/
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+
+# 运行时数据：云榜 SQLite 文件（不入库）
+ranks.db
+ranks.db-journal
+
+# 系统
+.DS_Store
+Thumbs.db
