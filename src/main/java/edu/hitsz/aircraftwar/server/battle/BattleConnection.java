@@ -95,6 +95,16 @@ public final class BattleConnection implements Runnable, BattlePeer {
                 send(welcome);
                 LOG.info("[conn] HELLO " + name + " (" + playerId + ")");
                 return true;
+            case BattleMessageCodec.CREATE: {
+                if (playerId.isEmpty()) {
+                    send(BattleMessageCodec.error("NO_HELLO", "先发 HELLO"));
+                    return true;
+                }
+                int createDifficulty = message.has("difficulty")
+                        ? message.get("difficulty").getAsInt() : 2;
+                room = manager.create(this, createDifficulty);
+                return true;
+            }
             case BattleMessageCodec.JOIN:
                 handleJoin(message);
                 return true;

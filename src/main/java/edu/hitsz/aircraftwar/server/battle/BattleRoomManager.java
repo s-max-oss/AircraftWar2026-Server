@@ -27,11 +27,27 @@ public final class BattleRoomManager {
     }
 
     /**
+     * 建房：服务端生成唯一房间号，房主进房后回 {@code ROOM}。
+     *
+     * <p>与 {@link #join} 分开的原因：JOIN 只允许"加入已存在的房间"，
+     * 房间不存在要报错而不是顺手新建——否则输错房号会悄悄变成自己建房。
+     */
+    public synchronized BattleRoom create(BattlePeer peer, int difficulty) {
+        waiting.remove(peer);
+        String roomId = newRoomId();
+        BattleRoom room = new BattleRoom(roomId, difficulty, timeoutMs);
+        rooms.put(roomId, room);
+        room.addPeer(peer);
+        LOG.info("[room " + roomId + "] created by " + peer.name() + " difficulty=" + difficulty);
+        return room;
+    }
+
+    /**
      * 加入房间。
      *
      * @param requestedRoomId 为空表示快速匹配；此时返回 null，连接层只回一个"等待对手"的 ROOM
      * @return 已加入的房间；快速匹配排队中返回 null
-     * @throws BattleJoinException 房间已满/已结束
+     * @throws BattleJoinException 房间不存在/已满/已结束
      */
     public synchronized BattleRoom join(BattlePeer peer, String requestedRoomId, int difficulty) {
         waiting.remove(peer);
@@ -40,8 +56,7 @@ public final class BattleRoomManager {
         if (!roomId.isEmpty()) {
             BattleRoom room = rooms.get(roomId);
             if (room == null) {
-                room = new BattleRoom(roomId, difficulty, timeoutMs);
-                rooms.put(roomId, room);
+                throw new BattleJoinException("ROOM_NOT_FOUND", "房间不存在，请核对房间号");
             }
             BattleRoom.JoinResult result = room.addPeer(peer);
             if (result != BattleRoom.JoinResult.OK) {

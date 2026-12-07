@@ -12,6 +12,8 @@ public final class BattleMessageCodec {
 
     // ===== 客户端 -> 服务端 =====
     public static final String HELLO = "HELLO";
+    /** 建房：服务端生成房间号并回 ROOM。 */
+    public static final String CREATE = "CREATE";
     public static final String JOIN = "JOIN";
     public static final String STATE = "STATE";
     public static final String DEAD = "DEAD";
