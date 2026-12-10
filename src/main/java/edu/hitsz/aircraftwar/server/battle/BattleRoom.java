@@ -143,14 +143,33 @@ public final class BattleRoom {
     /**
      * 一方死亡：房间保持，通知另一方"对手已阵亡"；
      * 若这也是最后一名存活者，则立即结算。
+     *
+     * <p>旧重载保留给不带成绩的 DEAD（兼容老客户端）；新协议从 DEAD 里取最终分，
+     * 避免把最多 100ms 前的 STATE 当最终成绩。
      */
     public synchronized void onDead(BattlePeer from) {
+        onDead(from, -1, -1);
+    }
+
+    /**
+     * 一方死亡，并携带最终 score/kills。
+     *
+     * @param finalScore 最终分数；负数表示消息没带，沿用最后一次 STATE
+     * @param finalKills 最终击杀；负数表示消息没带，沿用最后一次 STATE
+     */
+    public synchronized void onDead(BattlePeer from, int finalScore, int finalKills) {
         if (!running || finished) {
             return;
         }
         PlayerSlot slot = slots.get(from.playerId());
         if (slot == null || !slot.alive) {
             return;
+        }
+        if (finalScore >= 0) {
+            slot.score = finalScore;
+        }
+        if (finalKills >= 0) {
+            slot.kills = finalKills;
         }
         slot.alive = false;
         slot.survivedMs = elapsedMillis();

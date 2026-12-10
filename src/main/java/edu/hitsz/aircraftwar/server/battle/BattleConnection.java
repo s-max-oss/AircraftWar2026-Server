@@ -127,7 +127,9 @@ public final class BattleConnection implements Runnable, BattlePeer {
             case BattleMessageCodec.DEAD: {
                 BattleRoom deadRoom = requestRoom();
                 if (deadRoom != null) {
-                    deadRoom.onDead(this);
+                    // 最终成绩以 DEAD 为准；老客户端不带字段时用 -1 表示"沿用最后一次 STATE"。
+                    deadRoom.onDead(this, intField(message, "score", -1),
+                            intField(message, "kills", -1));
                 }
                 return true;
             }
@@ -187,5 +189,10 @@ public final class BattleConnection implements Runnable, BattlePeer {
     private static String stringField(JsonObject object, String key) {
         return object.has(key) && !object.get(key).isJsonNull()
                 ? object.get(key).getAsString() : "";
+    }
+
+    private static int intField(JsonObject object, String key, int fallback) {
+        return object.has(key) && !object.get(key).isJsonNull()
+                ? object.get(key).getAsInt() : fallback;
     }
 }

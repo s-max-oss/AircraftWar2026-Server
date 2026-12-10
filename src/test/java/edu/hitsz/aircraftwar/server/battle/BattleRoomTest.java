@@ -1,5 +1,6 @@
 package edu.hitsz.aircraftwar.server.battle;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.junit.Test;
 
@@ -79,6 +80,24 @@ public class BattleRoomTest {
         assertNotNull(over);
         assertEquals("p1", over.get("winnerId").getAsString());
         assertEquals(2, over.getAsJsonArray("players").size());
+    }
+
+    @Test
+    public void deadMessageCarriesFinalScoreInsteadOfLastState() {
+        Fixture fixture = new Fixture();
+        // 最后一次 STATE 是旧成绩；DEAD 才是死亡瞬间的最终成绩。
+        fixture.sendState(fixture.a, 10, 1);
+        fixture.sendState(fixture.b, 20, 2);
+
+        fixture.room.onDead(fixture.a, 40, 4);
+        fixture.room.onDead(fixture.b, 20, 2);
+
+        JsonObject over = fixture.a.last(BattleMessageCodec.OVER);
+        assertNotNull(over);
+        assertEquals("p1", over.get("winnerId").getAsString());
+        JsonArray players = over.getAsJsonArray("players");
+        assertEquals(40, players.get(0).getAsJsonObject().get("score").getAsInt());
+        assertEquals(4, players.get(0).getAsJsonObject().get("kills").getAsInt());
     }
 
     @Test
