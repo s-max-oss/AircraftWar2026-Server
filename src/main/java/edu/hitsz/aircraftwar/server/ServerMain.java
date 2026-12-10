@@ -2,6 +2,7 @@ package edu.hitsz.aircraftwar.server;
 
 import edu.hitsz.aircraftwar.server.battle.BattleRoomManager;
 import edu.hitsz.aircraftwar.server.battle.BattleServer;
+import edu.hitsz.aircraftwar.server.ranking.DailyRankDao;
 import edu.hitsz.aircraftwar.server.ranking.RankingDao;
 import edu.hitsz.aircraftwar.server.ranking.RankingHttpServer;
 
@@ -46,7 +47,9 @@ public final class ServerMain {
         battleThread.start();
 
         RankingDao rankingDao = new RankingDao("ranks.db");
-        RankingHttpServer rankingServer = new RankingHttpServer(httpPort, rankingDao);
+        // S5：日榜与总榜共用 ranks.db 文件、各自建表（rank / daily_rank）。
+        DailyRankDao dailyRankDao = new DailyRankDao("ranks.db");
+        RankingHttpServer rankingServer = new RankingHttpServer(httpPort, rankingDao, dailyRankDao);
         rankingServer.start();
 
         System.out.println("AircraftWarServer ready: battle=" + battlePort

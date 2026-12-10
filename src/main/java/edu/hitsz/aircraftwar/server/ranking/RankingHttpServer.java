@@ -21,11 +21,15 @@ public final class RankingHttpServer {
     private final HttpServer server;
     private final ExecutorService executor;
 
-    public RankingHttpServer(int port, RankingDao dao) throws IOException {
+    public RankingHttpServer(int port, RankingDao dao, DailyRankDao dailyDao) throws IOException {
         server = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
         RankingHandler handler = new RankingHandler(dao);
         server.createContext("/api/ranks", handler);
         server.createContext("/health", handler);
+        // S5 每日挑战：种子对账 + 日榜上传/拉取，走同一个 8080 HTTP，不新增端口。
+        DailyRankHandler dailyHandler = new DailyRankHandler(dailyDao);
+        server.createContext("/api/daily/ranks", dailyHandler);
+        server.createContext("/api/daily/seed", dailyHandler);
         executor = Executors.newFixedThreadPool(4);
         server.setExecutor(executor);
     }
@@ -33,7 +37,7 @@ public final class RankingHttpServer {
     public void start() {
         server.start();
         LOG.info("[Ranking] http://0.0.0.0:" + server.getAddress().getPort()
-                + "  /api/ranks /health");
+                + "  /api/ranks /api/daily/ranks /api/daily/seed /health");
     }
 
     public void stop() {
