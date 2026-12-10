@@ -16,6 +16,9 @@ import java.util.List;
  * 用 synchronized 串行化写入，避免并发写把库锁住。
  *
  * <p>排序与 LIMIT 放在 SQL 里（课件原话"别让手机全表排序"）。
+ *
+ * <p>数据流：HTTP handler ──▶ insert/top ──▶ JDBC ──▶ 仓库根目录的 ranks.db。
+ * 题库与云榜互不影响：这个库只存 rank 表，客户端本地 SQLite 才是玩家记录的真相源。
  */
 public final class RankingDao {
 

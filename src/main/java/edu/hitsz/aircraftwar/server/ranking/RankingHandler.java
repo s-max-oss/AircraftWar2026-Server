@@ -19,6 +19,14 @@ import java.util.logging.Logger;
  *
  * <p>一条 handler 同时挂在 {@code /api/ranks} 与 {@code /health} 上，
  * 按请求方法和路径分流；这是课件 p18 "共用一个路由" 的写法。
+ *
+ * <p>云榜数据流（与对战 Socket 完全独立，走 8080 HTTP）：
+ * <pre>
+ *  客户端结算页 ──POST /api/ranks {name,score,difficulty}──▶ 校验 ──▶ RankingDao.insert ──▶ SQLite
+ *  排行榜页    ──GET  /api/ranks?limit=N──▶ RankingDao.top(N) ──▶ JSON 数组 ──▶ 客户端解析展示
+ * </pre>
+ * 排序与 LIMIT 都在 SQL 层完成，客户端不重排；本地 SQLite 仍是客户端真相源，
+ * 云榜只是"能看全网"的附加能力，失败不影响结算。
  */
 public final class RankingHandler implements HttpHandler {
 

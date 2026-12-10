@@ -7,6 +7,9 @@ import com.google.gson.JsonObject;
  *
  * <p>与客户端 {@code core/battle/BattleProtocol} 必须同源改；协议口径见
  * 客户端仓库 {@code docs/18-S4网络对战实施计划.md} §3.3。
+ *
+ * <p>传输约定：一行一 JSON、UTF-8、{@code \n} 分帧。客户端 {@code println} 发送、
+ * 服务端 {@code readLine} 接收；消息值里的换行由 Gson 自动转义，不会破坏分帧。
  */
 public final class BattleMessageCodec {
 

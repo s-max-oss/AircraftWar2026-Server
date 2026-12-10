@@ -17,6 +17,15 @@ import java.util.logging.Logger;
  *
  * <p>分帧方式照课件：{@code PrintWriter.println} 自动补换行、{@code readLine} 按换行切；
  * 一行一条完整 JSON，所以消息里不能有裸换行（Gson 序列化时已转义）。
+ *
+ * <p>消息数据流（一条连接内）：
+ * <pre>
+ *  Socket 输入 ──readLine──▶ JsonObject ──type 分派──▶ HELLO：记 playerId/name
+ *                                                    CREATE/JOIN：交给 BattleRoomManager
+ *                                                    STATE/DEAD：交给当前 BattleRoom
+ *  BattlePeer.send ──▶ PrintWriter.println（UTF-8）──▶ Socket 输出
+ *  连接断开 ──finally──▶ manager.onPeerClosed（房间判负/清理）
+ * </pre>
  */
 public final class BattleConnection implements Runnable, BattlePeer {
 

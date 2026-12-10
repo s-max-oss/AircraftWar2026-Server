@@ -20,6 +20,15 @@ import java.util.logging.Logger;
  *
  * <p>线程模型：每个客户端一个读线程，会并发调用本类；所有状态变更方法都加
  * {@code synchronized}，房间内不做阻塞 IO（send 由连接层自己加锁）。
+ *
+ * <p>数据流（服务端视角，只转发与裁决，不模拟玩家）：
+ * <pre>
+ *  客户端 STATE ──▶ onState ──▶ 原样包成 OPPONENT 给对手（10 Hz 直转，不合并）
+ *  客户端 DEAD  ──▶ onDead  ──▶ 记录该玩家；先死回 PEER_DEAD 给另一方，
+ *                              两人都死才广播 OVER{winnerId,players[]}
+ *  连接断开     ──▶ onPeerLeft ──▶ 剩下的人收 PEER_LEFT，按当前分数结算
+ *  超时         ──▶ checkTimeout ──▶ 按当前分数结算（10 分钟兜底）
+ * </pre>
  */
 public final class BattleRoom {
 

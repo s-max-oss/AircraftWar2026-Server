@@ -12,6 +12,10 @@ import java.util.logging.Logger;
  *
  * <p>对应课件 p12/p15 的写法：{@code ServerSocket.accept()} 之后立刻丢给子线程，
  * 主线程继续 accept，避免一个慢客户端卡住所有人。
+ *
+ * <p>数据流：accept 得到 Socket ──▶ 每条连接一个 {@link BattleConnection} 线程
+ * ──▶ {@code readLine} 循环 ──▶ 交给 {@link BattleRoomManager} / {@link BattleRoom}。
+ * 主线程不读写报文，只负责接受连接。
  */
 public final class BattleServer implements Runnable {
 

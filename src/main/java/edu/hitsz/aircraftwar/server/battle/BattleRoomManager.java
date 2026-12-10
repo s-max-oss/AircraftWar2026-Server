@@ -12,6 +12,13 @@ import java.util.logging.Logger;
  *
  * <p>用 {@code ConcurrentHashMap} 存房间而不加一把大锁：每个房间内部已经同步，
  * 匹配池只在 {@code join}/{@code cancelWaiting} 里短暂同步，不阻塞已在进行的对局。
+ *
+ * <p>建房与加入是两条明确的分支（协议 v2）：
+ * <pre>
+ *  CREATE{difficulty} ──▶ create()：服务端 newRoomId() 生成唯一 6 位房号，房主入房
+ *  JOIN{roomId}       ──▶ join()  ：只加入已存在房间；不存在/满员回 ERROR，不再顺手建房
+ *  JOIN{""}           ──▶ 快速匹配（协议保留，当前 UI 不展示）
+ * </pre>
  */
 public final class BattleRoomManager {
 
