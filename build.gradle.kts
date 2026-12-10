@@ -21,6 +21,13 @@ dependencies {
 
 application {
     mainClass.set("edu.hitsz.aircraftwar.server.ServerMain")
+    // 控制台/日志统一 UTF-8：Windows 下配合 start-server.bat 的 chcp 65001，
+    // 避免中文日志与房间名按系统代码页输出成乱码。
+    applicationDefaultJvmArgs = listOf(
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+    )
 }
 
 tasks.withType<JavaCompile>().configureEach {
