@@ -60,6 +60,32 @@ public class DailyRankDaoTest {
     }
 
     @Test
+    public void samePlayerOnlyKeepsBestEntryPerDay() throws Exception {
+        Path db = Files.createTempFile("daily-ranks-best", ".db");
+        Files.deleteIfExists(db);
+        try {
+            DailyRankDao dao = new DailyRankDao(db.toString());
+            dao.insert("2026-12-10", new RankEntry("甲", 100, 2, 1L));
+            dao.insert("2026-12-10", new RankEntry("甲", 300, 2, 5L));
+            dao.insert("2026-12-10", new RankEntry("甲", 200, 2, 9L));
+            dao.insert("2026-12-10", new RankEntry("乙", 300, 2, 2L));
+            dao.insert("2026-12-10", new RankEntry("丙", 50, 2, 3L));
+
+            List<RankEntry> top = dao.top("2026-12-10", 20);
+            // 三个玩家各一条；甲只保留 300（最高），不是三条记录。
+            assertEquals(3, top.size());
+            assertEquals("乙", top.get(0).name()); // 与甲同分，乙的 record_time 更早
+            assertEquals(300, top.get(0).score());
+            assertEquals("甲", top.get(1).name());
+            assertEquals(300, top.get(1).score());
+            assertEquals("丙", top.get(2).name());
+            assertEquals(5, dao.count("2026-12-10")); // 原始记录仍然 5 条
+        } finally {
+            Files.deleteIfExists(db);
+        }
+    }
+
+    @Test
     public void emptyDayReturnsEmptyList() throws Exception {
         Path db = Files.createTempFile("daily-ranks-empty", ".db");
         Files.deleteIfExists(db);

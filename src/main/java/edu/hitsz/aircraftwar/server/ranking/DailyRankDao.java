@@ -70,10 +70,20 @@ public final class DailyRankDao {
         }
     }
 
-    /** 按日取榜：同分按记录时间升序（先到先得），与总榜语义一致。 */
+    /**
+     * 按日取榜：同一玩家只保留当天最高分（同分取更早的一局）。
+     *
+     * <p>用窗口函数而不是先 GROUP BY 再 JOIN：SQLite 3.25+ 支持
+     * {@code ROW_NUMBER() OVER (PARTITION BY ...)}，能同时保留最高分那一行的
+     * difficulty 与 record_time，不会出现"分数取最高、时间取最低"的错配。
+     * 排序与 LIMIT 仍在 SQL 里做。
+     */
     public synchronized List<RankEntry> top(String day, int limit) {
-        String sql = "SELECT name, score, difficulty, record_time FROM daily_rank "
-                + "WHERE day=? ORDER BY score DESC, record_time ASC LIMIT ?";
+        String sql = "SELECT name, score, difficulty, record_time FROM ("
+                + "SELECT name, score, difficulty, record_time, "
+                + "ROW_NUMBER() OVER (PARTITION BY name ORDER BY score DESC, record_time ASC) AS rn "
+                + "FROM daily_rank WHERE day=?) "
+                + "WHERE rn=1 ORDER BY score DESC, record_time ASC LIMIT ?";
         List<RankEntry> result = new ArrayList<>();
         try (Connection connection = open();
              PreparedStatement statement = connection.prepareStatement(sql)) {
