@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Logger;
 
 /**
@@ -42,6 +43,13 @@ public final class BattleRoom {
     private final String roomId;
     private final int difficulty;
     private final long timeoutMs;
+    /**
+     * 对局种子（S5 增强）：房间创建时生成一次，随 {@code START} 下发。
+     *
+     * <p>两端用同一个 seed 构造 {@code Random}，敌人出生与掉落序列完全一致，
+     * 即"双方打同一关"。旧客户端忽略该字段，不影响协议向下兼容。
+     */
+    private final long seed = ThreadLocalRandom.current().nextLong();
     private final List<BattlePeer> peers = new ArrayList<>();
     private final Map<String, PlayerSlot> slots = new LinkedHashMap<>();
 
@@ -103,13 +111,14 @@ public final class BattleRoom {
         JsonObject start = BattleMessageCodec.create(BattleMessageCodec.START);
         start.addProperty("roomId", roomId);
         start.addProperty("difficulty", difficulty);
+        start.addProperty("seed", seed);
         JsonArray players = new JsonArray();
         for (PlayerSlot slot : slots.values()) {
             players.add(playerJson(slot));
         }
         start.add("players", players);
         broadcast(start);
-        LOG.info("[room " + roomId + "] START difficulty=" + difficulty);
+        LOG.info("[room " + roomId + "] START difficulty=" + difficulty + " seed=" + seed);
     }
 
     /**

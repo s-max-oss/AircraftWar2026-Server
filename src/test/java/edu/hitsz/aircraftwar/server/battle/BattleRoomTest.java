@@ -21,6 +21,23 @@ public class BattleRoomTest {
     private static final long TIMEOUT = 10 * 60 * 1000L;
 
     @Test
+    public void startCarriesSameSeedForBothPlayers() {
+        BattleRoom room = new BattleRoom("123456", 2, TIMEOUT);
+        FakePeer a = new FakePeer("p1", "A");
+        FakePeer b = new FakePeer("p2", "B");
+
+        room.addPeer(a);
+        room.addPeer(b);
+
+        JsonObject startA = a.last(BattleMessageCodec.START);
+        JsonObject startB = b.last(BattleMessageCodec.START);
+        assertNotNull(startA);
+        assertNotNull(startB);
+        // S5 增强：同房的双方拿到同一个 seed，才能打同一关。
+        assertEquals(startA.get("seed").getAsLong(), startB.get("seed").getAsLong());
+    }
+
+    @Test
     public void secondPeerStartsBattle() {
         BattleRoom room = new BattleRoom("123456", 2, TIMEOUT);
         FakePeer a = new FakePeer("p1", "A");
